@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Award,
@@ -156,6 +155,14 @@ function SectionHeading({ eyebrow, title, description }) {
 function App() {
   const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showFloatingBackTop, setShowFloatingBackTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setShowFloatingBackTop(window.scrollY > 5);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -253,11 +260,11 @@ function App() {
 
           <div className="hero-visual">
             <div className="portrait-frame">
-              <div className="portrait-placeholder">
-                <GraduationCap size={68} strokeWidth={1} />
-                <span>CLIENT PORTRAIT</span>
-                <small>Replace with client's professional photo</small>
-              </div>
+              <img
+                className="portrait-image"
+                src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=85"
+                alt="Professional academic portrait placeholder"
+              />
               <div className="portrait-caption">
                 <span>DR. ELEANOR BENNETT</span>
                 <span>Academic Profile · 2026</span>
@@ -390,6 +397,18 @@ function App() {
           <div className="publication-grid">
             {publications.map((paper) => (
               <article className="publication-card" key={paper.title}>
+                <img
+                  className="publication-image"
+                  src={
+                    paper.year === "2025"
+                      ? "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80"
+                      : paper.year === "2024"
+                        ? "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80"
+                        : "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80"
+                  }
+                  alt={`Research and academic work related to ${paper.title}`}
+                  loading="lazy"
+                />
                 <div className="publication-meta">
                   <span>{paper.category}</span>
                   <span>{paper.year}</span>
@@ -499,14 +518,40 @@ function App() {
         </section>
       </main>
 
+      {showFloatingBackTop && (
+        <button
+          type="button"
+          className="back-top floating-back-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Scroll back to top"
+        >
+          ↑ <span>Back to top</span>
+        </button>
+      )}
+
       <footer className="footer">
-        <a href="#home" className="brand">
+        <a href="#home" className="brand" aria-label="Back to home">
           <span className="brand-mark">EB.</span>
         </a>
         <p>Academic Portfolio · Designed with purpose.</p>
-        <a href="#home" className="back-top">
+
+        <button
+          type="button"
+          className="back-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
           Back to top ↑
+        </button>
+
+        <a
+          className="footer-credit"
+          href="https://www.dypcoei.edu.in/incubation-centre/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Designed by Incubation Center, DYPCOEI
         </a>
+
         <span className="footer-copy">
           © 2026 · All rights reserved
         </span>
